@@ -1,0 +1,159 @@
+{
+  "version": "1.0.0",
+  "createdAt": "2026-05-18T19:38:58.824Z",
+  "blueprints": {
+    "login-email-input": {
+      "testName": "login-email-input",
+      "elementRole": "input",
+      "selector": "#email-input",
+      "tagName": "input",
+      "innerText": "",
+      "attributes": {
+        "type": "email",
+        "id": "email-input",
+        "class": "input-email",
+        "name": "email",
+        "placeholder": "you@company.com",
+        "required": "",
+        "data-testid": "email-input"
+      },
+      "parentSelector": "div.form-group",
+      "timestamp": "2026-05-18T19:38:58.823Z"
+    },
+    "login-password-input": {
+      "testName": "login-password-input",
+      "elementRole": "input",
+      "selector": "#password-input",
+      "tagName": "input",
+      "innerText": "",
+      "attributes": {
+        "type": "password",
+        "id": "password-input",
+        "class": "input-password",
+        "name": "password",
+        "placeholder": "Enter your password",
+        "required": "",
+        "data-testid": "password-input"
+      },
+      "parentSelector": "div.form-group",
+      "timestamp": "2026-05-18T19:38:58.882Z"
+    },
+    "login-submit-button": {
+      "testName": "login-submit-button",
+      "elementRole": "submit",
+      "selector": "#login-submit-btn",
+      "tagName": "button",
+      "innerText": "Sign In",
+      "attributes": {
+        "type": "submit",
+        "id": "login-submit-btn",
+        "class": "btn-primary",
+        "data-testid": "login-button"
+      },
+      "parentSelector": "form#login-form",
+      "timestamp": "2026-05-18T19:38:58.930Z"
+    },
+    "validate-email-field": {
+      "testName": "validate-email-field",
+      "elementRole": "input",
+      "selector": "#email-input",
+      "tagName": "input",
+      "innerText": "",
+      "attributes": {
+        "type": "email",
+        "id": "email-input",
+        "class": "input-email",
+        "name": "email",
+        "placeholder": "you@company.com",
+        "required": "",
+        "data-testid": "email-input"
+      },
+      "parentSelector": "div.form-group",
+      "timestamp": "2026-05-18T19:39:04.443Z"
+    },
+    "validate-password-field": {
+      "testName": "validate-password-field",
+      "elementRole": "input",
+      "selector": "#password-input",
+      "tagName": "input",
+      "innerText": "",
+      "attributes": {
+        "type": "password",
+        "id": "password-input",
+        "class": "input-password",
+        "name": "password",
+        "placeholder": "Enter your password",
+        "required": "",
+        "data-testid": "password-input"
+      },
+      "parentSelector": "div.form-group",
+      "timestamp": "2026-05-18T19:39:09.835Z"
+    },
+    "reject-email-input": {
+      "testName": "reject-email-input",
+      "elementRole": "input",
+      "selector": "#email-input",
+      "tagName": "input",
+      "innerText": "",
+      "attributes": {
+        "type": "email",
+        "id": "email-input",
+        "class": "input-email",
+        "name": "email",
+        "placeholder": "you@company.com",
+        "required": "",
+        "data-testid": "email-input"
+      },
+      "parentSelector": "div.form-group",
+      "timestamp": "2026-05-18T19:39:15.232Z"
+    },
+    "reject-password-input": {
+      "testName": "reject-password-input",
+      "elementRole": "input",
+      "selector": "#password-input",
+      "tagName": "input",
+      "innerText": "",
+      "attributes": {
+        "type": "password",
+        "id": "password-input",
+        "class": "input-password",
+        "name": "password",
+        "placeholder": "Enter your password",
+        "required": "",
+        "data-testid": "password-input"
+      },
+      "parentSelector": "div.form-group",
+      "timestamp": "2026-05-18T19:39:15.288Z"
+    },
+    "reject-submit-button": {
+      "testName": "reject-submit-button",
+      "elementRole": "submit",
+      "selector": "#login-submit-btn",
+      "tagName": "button",
+      "innerText": "Sign In",
+      "attributes": {
+        "type": "submit",
+        "id": "login-submit-btn",
+        "class": "btn-primary",
+        "data-testid": "login-button"
+      },
+      "parentSelector": "form#login-form",
+      "timestamp": "2026-05-18T19:39:15.355Z"
+    },
+    "interactive-submit-button": {
+      "testName": "interactive-submit-button",
+      "elementRole": "submit",
+      "selector": "#login-submit-btn",
+      "tagName": "button",
+      "innerText": "Sign In",
+      "attributes": {
+        "type": "submit",
+        "id": "login-submit-btn",
+        "class": "btn-primary",
+        "data-testid": "login-button"
+      },
+      "parentSelector": "form#login-form",
+      "timestamp": "2026-05-18T19:39:20.746Z"
+    }
+  }
+}

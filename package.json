@@ -1,0 +1,16 @@
+{
+  "name": "self-healing-e2e-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "cd target-app && npm install && cd ../healer-core && npm install && cd ../dashboard && npm install",
+    "app:v1": "cd target-app && APP_VERSION=v1 PORT=3000 npx tsx server.ts",
+    "app:v2": "cd target-app && APP_VERSION=v2 PORT=3001 npx tsx server.ts",
+    "test:v1": "cd healer-core && TARGET_URL=http://localhost:3000 npx playwright test",
+    "test:v2": "cd healer-core && TARGET_URL=http://localhost:3001 npx playwright test",
+    "dashboard": "cd dashboard && npm run dev",
+    "heal": "bash scripts/heal.sh",
+    "heal:live": "LLM_PROVIDER=auto bash scripts/heal.sh",
+    "setup": "npm run install:all && cd healer-core && npx playwright install chromium"
+  }
+}

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acme Portal — Login</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+    }
+
+    /* ── Login View ── */
+    .login-container {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+    }
+    .login-header { text-align: center; margin-bottom: 32px; }
+    .login-header .logo {
+      width: 48px; height: 48px;
+      background: #3b82f6;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .login-header h1 { font-size: 24px; font-weight: 700; color: #f1f5f9; }
+    .login-header p { font-size: 14px; color: #94a3b8; margin-top: 8px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 13px; font-weight: 600; color: #94a3b8;
+      margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .form-group input {
+      width: 100%; padding: 12px 16px; background: #0f172a;
+      border: 1px solid #334155; border-radius: 8px; font-size: 15px;
+      color: #e2e8f0; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: #3b82f6; }
+    .form-group input::placeholder { color: #475569; }
+    .form-options {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; font-size: 13px;
+    }
+    .form-options label { display: flex; align-items: center; gap: 6px; color: #94a3b8; cursor: pointer; text-transform: none; letter-spacing: normal; }
+    .form-options a { color: #3b82f6; text-decoration: none; }
+    #login-submit-btn {
+      width: 100%; padding: 14px; background: #3b82f6; color: #fff;
+      font-size: 15px; font-weight: 600; border: none; border-radius: 8px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    #login-submit-btn:hover { background: #2563eb; }
+    .btn-primary { }
+    .divider { display: flex; align-items: center; margin: 24px 0; font-size: 12px; color: #475569; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #334155; }
+    .divider span { padding: 0 12px; }
+    .social-login { display: flex; gap: 12px; }
+    .social-btn {
+      flex: 1; padding: 12px; background: #0f172a; border: 1px solid #334155;
+      border-radius: 8px; color: #e2e8f0; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: border-color 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .social-btn:hover { border-color: #3b82f6; }
+    .signup-link { text-align: center; margin-top: 24px; font-size: 13px; color: #94a3b8; }
+    .signup-link a { color: #3b82f6; text-decoration: none; font-weight: 600; }
+    .error-msg { color: #fca5a5; font-size: 13px; text-align: center; margin-bottom: 16px; display: none; background: #7f1d1d; padding: 10px; border-radius: 8px; border: 1px solid #dc2626; }
+    .error-msg.show { display: block; }
+
+    /* ── App Shell (post-login) ── */
+    .app-shell { display: none; width: 100%; min-height: 100vh; }
+    .app-shell.active { display: flex; }
+    .sidebar {
+      width: 240px; background: #1e293b; border-right: 1px solid #334155;
+      padding: 24px 0; flex-shrink: 0; min-height: 100vh;
+    }
+    .sidebar-brand { padding: 0 20px 24px; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 10px; }
+    .sidebar-brand .logo { width: 32px; height: 32px; background: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; }
+    .sidebar-brand span { font-size: 15px; font-weight: 700; color: #f1f5f9; }
+    .sidebar-nav { padding: 16px 12px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 8px; color: #94a3b8; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s; margin-bottom: 2px; text-decoration: none;
+    }
+    .nav-item:hover { background: #334155; color: #f1f5f9; }
+    .nav-item.active { background: #3b82f6; color: #fff; }
+    .nav-item svg { width: 18px; height: 18px; }
+    .sidebar-user {
+      position: absolute; bottom: 0; left: 0; width: 240px;
+      padding: 16px 20px; border-top: 1px solid #334155;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: #3b82f6;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #fff;
+    }
+    .user-info { flex: 1; }
+    .user-info .name { font-size: 13px; font-weight: 600; color: #f1f5f9; }
+    .user-info .role { font-size: 11px; color: #64748b; }
+    .logout-btn {
+      background: none; border: none; color: #64748b; cursor: pointer; padding: 4px;
+      border-radius: 4px; transition: color 0.15s;
+    }
+    .logout-btn:hover { color: #ef4444; }
+
+    .main-content { flex: 1; padding: 32px; overflow-y: auto; }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .page-header p { font-size: 14px; color: #94a3b8; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px;
+    }
+    .stat-card .label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .stat-card .value { font-size: 28px; font-weight: 700; }
+    .stat-card .change { font-size: 12px; margin-top: 4px; }
+    .stat-card .change.up { color: #34d399; }
+    .stat-card .change.down { color: #f87171; }
+    .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px;
+    }
+    .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+    .activity-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid #334155; font-size: 13px;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .activity-dot.green { background: #34d399; }
+    .activity-dot.blue { background: #3b82f6; }
+    .activity-dot.amber { background: #fbbf24; }
+    .activity-time { color: #64748b; margin-left: auto; font-size: 11px; white-space: nowrap; }
+    .team-member { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+    .team-avatar {
+      width: 28px; height: 28px; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; font-size: 11px;
+      font-weight: 600; color: #fff;
+    }
+    .team-name { font-size: 13px; color: #e2e8f0; }
+    .team-status { font-size: 11px; color: #64748b; margin-left: auto; }
+    .version-badge {
+      position: fixed; bottom: 16px; right: 16px; background: #065f46;
+      color: #a7f3d0; font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; letter-spacing: 0.05em; z-index: 50;
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ LOGIN VIEW ═══ -->
+  <div class="login-container" id="login-view" data-testid="login-form">
+    <div class="login-header">
+      <div class="logo">A</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to your Acme Portal account</p>
+    </div>
+
+    <div class="error-msg" id="error-msg">Invalid credentials. Please try again.</div>
+
+    <form id="login-form" autocomplete="off">
+      <div class="form-group">
+        <label for="email-input">Email address</label>
+        <input type="email" id="email-input" class="input-email" name="email"
+               placeholder="you@company.com" required data-testid="email-input" />
+      </div>
+      <div class="form-group">
+        <label for="password-input">Password</label>
+        <input type="password" id="password-input" class="input-password" name="password"
+               placeholder="Enter your password" required data-testid="password-input" />
+      </div>
+      <div class="form-options">
+        <label><input type="checkbox" id="remember-me" data-testid="remember-checkbox" /> Remember me</label>
+        <a href="#" data-testid="forgot-password-link">Forgot password?</a>
+      </div>
+      <button type="submit" id="login-submit-btn" class="btn-primary" data-testid="login-button">Sign In</button>
+    </form>
+
+    <div class="divider"><span>or continue with</span></div>
+    <div class="social-login">
+      <button class="social-btn" data-testid="google-login">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Google
+      </button>
+      <button class="social-btn" data-testid="github-login">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </button>
+    </div>
+    <div class="signup-link">Don't have an account? <a href="#" data-testid="signup-link">Create one</a></div>
+  </div>
+
+  <!-- ═══ APP SHELL (post-login) ═══ -->
+  <div class="app-shell" id="app-shell">
+    <nav class="sidebar" style="position:relative;">
+      <div class="sidebar-brand">
+        <div class="logo">A</div>
+        <span>Acme Portal</span>
+      </div>
+      <div class="sidebar-nav">
+        <a class="nav-item active" href="#" data-testid="nav-dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-item" href="#" data-testid="nav-projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+          Projects
+        </a>
+        <a class="nav-item" href="#" data-testid="nav-analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Analytics
+        </a>
+        <a class="nav-item" href="#" data-testid="nav-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Settings
+        </a>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <div class="name" id="user-display-name">Admin User</div>
+          <div class="role">Administrator</div>
+        </div>
+        <button class="logout-btn" id="logout-btn" data-testid="logout-button" title="Sign out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 id="welcome-heading" data-testid="welcome-heading">Welcome, Admin</h1>
+        <p>Here's what's happening across your projects today.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Active Projects</div>
+          <div class="value" style="color:#3b82f6;">12</div>
+          <div class="change up">+2 this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Test Runs Today</div>
+          <div class="value" style="color:#10b981;">84</div>
+          <div class="change up">+12% vs yesterday</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Open Issues</div>
+          <div class="value" style="color:#f59e0b;">23</div>
+          <div class="change down">+5 since morning</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Uptime</div>
+          <div class="value" style="color:#8b5cf6;">99.9%</div>
+          <div class="change up">All systems nominal</div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <div class="activity-item">
+            <span class="activity-dot green"></span>
+            <span>Deployment <strong>v2.4.1</strong> succeeded on production</span>
+            <span class="activity-time">2 min ago</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-dot blue"></span>
+            <span>PR #142 <strong>fix: auth token refresh</strong> merged</span>
+            <span class="activity-time">18 min ago</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-dot amber"></span>
+            <span>Test suite <strong>e2e-checkout</strong> flaky — 2 retries</span>
+            <span class="activity-time">45 min ago</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-dot green"></span>
+            <span>Security scan completed — <strong>0 vulnerabilities</strong></span>
+            <span class="activity-time">1 hr ago</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-dot blue"></span>
+            <span>New project <strong>mobile-api-v3</strong> initialized</span>
+            <span class="activity-time">3 hr ago</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Team Online</h3>
+          <div class="team-member">
+            <div class="team-avatar" style="background:#3b82f6;">SK</div>
+            <span class="team-name">Sarah Kim</span>
+            <span class="team-status" style="color:#34d399;">Active</span>
+          </div>
+          <div class="team-member">
+            <div class="team-avatar" style="background:#8b5cf6;">JR</div>
+            <span class="team-name">James Rivera</span>
+            <span class="team-status" style="color:#34d399;">Active</span>
+          </div>
+          <div class="team-member">
+            <div class="team-avatar" style="background:#f59e0b;">MP</div>
+            <span class="team-name">Maya Patel</span>
+            <span class="team-status">Away</span>
+          </div>
+          <div class="team-member">
+            <div class="team-avatar" style="background:#ef4444;">TC</div>
+            <span class="team-name">Tom Chen</span>
+            <span class="team-status">Offline</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="version-badge">v1.0 — Stable</div>
+
+  <script>
+    const loginView = document.getElementById('login-view');
+    const appShell = document.getElementById('app-shell');
+    const form = document.getElementById('login-form');
+    const errorMsg = document.getElementById('error-msg');
+
+    const USERS = {
+      'admin@acme.com':  { password: 'admin123', name: 'Admin User', initials: 'AU' },
+      'sarah@acme.com':  { password: 'sarah123', name: 'Sarah Kim',  initials: 'SK' },
+      'demo@acme.com':   { password: 'demo123',  name: 'Demo User',  initials: 'DU' },
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email-input').value;
+      const password = document.getElementById('password-input').value;
+      const user = USERS[email];
+
+      if (user && user.password === password) {
+        errorMsg.classList.remove('show');
+        loginView.classList.add('hidden');
+        appShell.classList.add('active');
+        document.body.style.alignItems = 'stretch';
+        document.body.style.justifyContent = 'stretch';
+        document.getElementById('welcome-heading').textContent = `Welcome, ${user.name.split(' ')[0]}`;
+        document.getElementById('user-display-name').textContent = user.name;
+        document.getElementById('user-avatar').textContent = user.initials;
+      } else {
+        errorMsg.classList.add('show');
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      appShell.classList.remove('active');
+      loginView.classList.remove('hidden');
+      document.body.style.alignItems = 'center';
+      document.body.style.justifyContent = 'center';
+      form.reset();
+      errorMsg.classList.remove('show');
+    });
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

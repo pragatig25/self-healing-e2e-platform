@@ -1,0 +1,19 @@
+{
+  "name": "self-healing-target-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:v1": "APP_VERSION=v1 tsx server.ts",
+    "dev:v2": "APP_VERSION=v2 tsx server.ts",
+    "start": "tsx server.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "runId": "9769c4e4-eee3-4c41-a557-5cc44bdbb542",
+  "startedAt": "2026-05-18T19:26:05.278Z",
+  "completedAt": "2026-05-18T19:27:17.598Z",
+  "targetUrl": "http://localhost:3001",
+  "totalTests": 9,
+  "passed": 0,
+  "healed": 9,
+  "failed": 0,
+  "events": [
+    {
+      "id": "ab0520c8-4502-457e-9116-7a49b20a17c6",
+      "timestamp": "2026-05-18T19:26:10.585Z",
+      "testName": "login-email-input",
+      "originalSelector": "#email-input",
+      "healedSelector": "input[type='email'][name='email']",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed; matched by type=email and name=email attributes unique in form",
+      "status": "success",
+      "durationMs": 15,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "af12dc1c-192c-4945-b7b9-debe3257b0db",
+      "timestamp": "2026-05-18T19:26:15.646Z",
+      "testName": "login-password-input",
+      "originalSelector": "#password-input",
+      "healedSelector": "input[type='password'][name='password']",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed; matched by type=password and name=password attributes unique in form",
+      "status": "success",
+      "durationMs": 8,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "f340ecb6-72f2-442d-bf11-f104678e4888",
+      "timestamp": "2026-05-18T19:26:20.692Z",
+      "testName": "login-submit-button",
+      "originalSelector": "#login-submit-btn",
+      "healedSelector": "button.auth-submit-global-v2",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed in v2 refactor; matched by unique class auth-submit-global-v2 on submit button",
+      "status": "success",
+      "durationMs": 11,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "61f6e137-8847-4bc1-9e6e-2dc690763f05",
+      "timestamp": "2026-05-18T19:26:31.176Z",
+      "testName": "validate-email-field",
+      "originalSelector": "#email-input",
+      "healedSelector": "input[type='email'][name='email']",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed; matched by type=email and name=email attributes unique in form",
+      "status": "success",
+      "durationMs": 11,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "d7464448-cdcf-464a-9334-26858f9a0fe7",
+      "timestamp": "2026-05-18T19:26:41.527Z",
+      "testName": "validate-password-field",
+      "originalSelector": "#password-input",
+      "healedSelector": "input[type='password'][name='password']",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed; matched by type=password and name=password attributes unique in form",
+      "status": "success",
+      "durationMs": 13,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "452f25ad-8fe3-409e-ac11-d6ef5fb18c26",
+      "timestamp": "2026-05-18T19:26:51.880Z",
+      "testName": "reject-email-input",
+      "originalSelector": "#email-input",
+      "healedSelector": "input[type='email'][name='email']",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed; matched by type=email and name=email attributes unique in form",
+      "status": "success",
+      "durationMs": 12,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "8be5385a-58e0-4f95-856c-1b712ecd6c56",
+      "timestamp": "2026-05-18T19:26:56.943Z",
+      "testName": "reject-password-input",
+      "originalSelector": "#password-input",
+      "healedSelector": "input[type='password'][name='password']",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed; matched by type=password and name=password attributes unique in form",
+      "status": "success",
+      "durationMs": 12,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "1f11e709-e1b9-43b7-b736-17dcf46db5b7",
+      "timestamp": "2026-05-18T19:27:02.000Z",
+      "testName": "reject-submit-button",
+      "originalSelector": "#login-submit-btn",
+      "healedSelector": "button.auth-submit-global-v2",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed in v2 refactor; matched by unique class auth-submit-global-v2 on submit button",
+      "status": "success",
+      "durationMs": 9,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    },
+    {
+      "id": "29767eaa-8027-4871-aba9-e469cb5ba564",
+      "timestamp": "2026-05-18T19:27:12.387Z",
+      "testName": "interactive-submit-button",
+      "originalSelector": "#login-submit-btn",
+      "healedSelector": "button.auth-submit-global-v2",
+      "confidence": 0.95,
+      "reasoning": "[MOCK] ID removed in v2 refactor; matched by unique class auth-submit-global-v2 on submit button",
+      "status": "success",
+      "durationMs": 11,
+      "tokenUsage": {
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "totalTokens": 0,
+        "estimatedCost": 0
+      }
+    }
+  ],
+  "metrics": {
+    "healingRate": 1,
+    "avgConfidence": 0.9500000000000001,
+    "totalTokens": 0,
+    "totalCost": 0,
+    "avgHealTimeMs": 11.333333333333334
+  }
+}
