@@ -28,6 +28,15 @@ cleanup() {
 
 trap cleanup EXIT
 
+# Kill anything already running on our ports
+for port in "$V1_PORT" "$V2_PORT" "$DASH_PORT"; do
+  pid=$(lsof -ti :"$port" 2>/dev/null || true)
+  if [ -n "$pid" ]; then
+    kill "$pid" 2>/dev/null || true
+  fi
+done
+sleep 1
+
 echo -e "${BOLD}${PURPLE}"
 echo "╔══════════════════════════════════════════════════╗"
 echo "║       Self-Healing E2E Test Platform             ║"

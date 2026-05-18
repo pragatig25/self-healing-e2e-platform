@@ -39,7 +39,7 @@ async function healWithAnthropic(
   const startTime = Date.now();
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-20250514",
+    model: process.env.LLM_MODEL || "claude-sonnet-4-6",
     max_tokens: 512,
     temperature: 0.1,
     system: SYSTEM_PROMPT,
