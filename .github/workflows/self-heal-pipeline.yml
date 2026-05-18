@@ -2,9 +2,9 @@ name: Self-Healing E2E Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
     inputs:
       app_version:
@@ -15,6 +15,15 @@ on:
         options:
           - v1
           - v2
+      llm_provider:
+        description: "LLM provider to use"
+        required: true
+        default: "mock"
+        type: choice
+        options:
+          - mock
+          - anthropic
+          - google
 
 permissions:
   contents: write
@@ -55,7 +64,7 @@ jobs:
         working-directory: healer-core
         run: npx playwright install --with-deps chromium
 
-      - name: Start target app (Version 2 — breaking release)
+      - name: Start target app
         working-directory: target-app
         run: |
           APP_VERSION=${{ inputs.app_version || 'v2' }} \
@@ -69,6 +78,8 @@ jobs:
         working-directory: healer-core
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LLM_PROVIDER: ${{ inputs.llm_provider || 'mock' }}
           TARGET_URL: http://localhost:${{ env.TARGET_PORT }}
         run: npx playwright test --reporter=list 2>&1 || true
 
@@ -82,129 +93,105 @@ jobs:
 
       - name: Upload Playwright traces
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: playwright-traces
           path: healer-core/test-results/
           retention-days: 7
 
-      - name: Check healing results and create fix branch
+      - name: Generate fix branch and PR
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           REPORT_FILE="healer-core/reports/healing-report.json"
 
           if [ ! -f "$REPORT_FILE" ]; then
-            echo "No healing report found — skipping branch creation"
+            echo "::warning::No healing report found — skipping PR creation"
             exit 0
           fi
 
           HEALED=$(jq '.healed' "$REPORT_FILE")
+          TOTAL=$(jq '.totalTests' "$REPORT_FILE")
+          PASSED=$(jq '.passed' "$REPORT_FILE")
+          FAILED=$(jq '.failed' "$REPORT_FILE")
+          HEAL_RATE=$(jq -r '.metrics.healingRate' "$REPORT_FILE")
+          AVG_CONF=$(jq -r '.metrics.avgConfidence' "$REPORT_FILE")
+          TOTAL_TOKENS=$(jq -r '.metrics.totalTokens' "$REPORT_FILE")
+          TOTAL_COST=$(jq -r '.metrics.totalCost' "$REPORT_FILE")
+
+          echo "::notice::Healing results — Total: $TOTAL, Healed: $HEALED, Failed: $FAILED"
+
           if [ "$HEALED" = "0" ]; then
             echo "No selectors were healed — no PR needed"
             exit 0
           fi
 
-          BRANCH_NAME="fix/self-healed-selectors-$(date +%Y%m%d-%H%M%S)"
-          echo "Creating branch: $BRANCH_NAME"
+          BRANCH_NAME="fix/self-healed-selectors-run-${RUN_NUMBER}"
 
           git config user.name "Self-Healing Bot"
           git config user.email "bot@self-healing-e2e.dev"
-
           git checkout -b "$BRANCH_NAME"
 
-          EVENTS=$(jq -c '.events[] | select(.status == "success")' "$REPORT_FILE")
+          # Build selector fixes manifest
+          jq '[.events[] | select(.status == "success") | {original: .originalSelector, healed: .healedSelector, confidence: .confidence, reasoning: .reasoning}]' \
+            "$REPORT_FILE" > healer-core/reports/selector-fixes.json
 
-          SELECTOR_MAP_FILE="healer-core/reports/selector-fixes.json"
-          echo '{"fixes": [' > "$SELECTOR_MAP_FILE"
-          FIRST=true
-          echo "$EVENTS" | while IFS= read -r event; do
-            ORIGINAL=$(echo "$event" | jq -r '.originalSelector')
-            HEALED_SEL=$(echo "$event" | jq -r '.healedSelector')
-            CONFIDENCE=$(echo "$event" | jq -r '.confidence')
-            REASONING=$(echo "$event" | jq -r '.reasoning')
-
-            if [ "$FIRST" = true ]; then
-              FIRST=false
-            else
-              echo "," >> "$SELECTOR_MAP_FILE"
-            fi
-
-            jq -n \
-              --arg orig "$ORIGINAL" \
-              --arg healed "$HEALED_SEL" \
-              --arg conf "$CONFIDENCE" \
-              --arg reason "$REASONING" \
-              '{"original": $orig, "healed": $healed, "confidence": ($conf | tonumber), "reasoning": $reason}' \
-              >> "$SELECTOR_MAP_FILE"
-          done
-          echo ']}'  >> "$SELECTOR_MAP_FILE"
-
-          cp "$REPORT_FILE" "healer-core/reports/latest-healing-report.json"
+          cp "$REPORT_FILE" healer-core/reports/latest-healing-report.json
 
           git add healer-core/reports/
-          git commit -m "fix: apply self-healed selectors from E2E pipeline
+          git commit -m "fix: self-healed $HEALED selectors from pipeline run #${RUN_NUMBER}
 
-          Selectors were autonomously repaired by the self-healing framework.
-          See healing-report.json for full details.
-
-          Healed count: $HEALED
-          Pipeline run: ${{ github.run_id }}"
+          Healed: $HEALED / $TOTAL tests
+          Confidence: $AVG_CONF
+          Provider: ${{ inputs.llm_provider || 'mock' }}
+          Run: $RUN_ID"
 
           git push origin "$BRANCH_NAME"
 
-          HEAL_RATE=$(jq '.metrics.healingRate' "$REPORT_FILE")
-          AVG_CONF=$(jq '.metrics.avgConfidence' "$REPORT_FILE")
-          TOTAL_TOKENS=$(jq '.metrics.totalTokens' "$REPORT_FILE")
-          TOTAL_COST=$(jq '.metrics.totalCost' "$REPORT_FILE")
+          # Build healed selectors table for PR body
+          SELECTOR_TABLE=""
+          while IFS= read -r event; do
+            ORIG=$(echo "$event" | jq -r '.originalSelector')
+            HEAL=$(echo "$event" | jq -r '.healedSelector')
+            CONF=$(echo "$event" | jq -r '.confidence')
+            SELECTOR_TABLE="${SELECTOR_TABLE}| \`${ORIG}\` | \`${HEAL}\` | ${CONF} |
+          "
+          done < <(jq -c '.events[] | select(.status == "success")' "$REPORT_FILE")
 
-          PR_BODY=$(cat <<'PREOF'
-          ## Self-Healing E2E Report
+          PR_BODY="## Self-Healing E2E Report
 
           The autonomous testing framework detected and repaired broken selectors.
 
           | Metric | Value |
           |--------|-------|
-          | Tests Run | $(jq '.totalTests' "$REPORT_FILE") |
-          | Passed | $(jq '.passed' "$REPORT_FILE") |
-          | Self-Healed | $HEALED |
-          | Failed | $(jq '.failed' "$REPORT_FILE") |
-          | Healing Rate | $HEAL_RATE |
-          | Avg Confidence | $AVG_CONF |
-          | Token Usage | $TOTAL_TOKENS |
-          | Estimated Cost | $${TOTAL_COST} |
+          | Total Tests | ${TOTAL} |
+          | Passed (no healing) | ${PASSED} |
+          | Self-Healed | ${HEALED} |
+          | Failed | ${FAILED} |
+          | Healing Rate | ${HEAL_RATE} |
+          | Avg Confidence | ${AVG_CONF} |
+          | Token Usage | ${TOTAL_TOKENS} |
+          | Estimated Cost | \$${TOTAL_COST} |
 
           ### Healed Selectors
 
-          $(echo "$EVENTS" | while IFS= read -r ev; do
-            echo "- \`$(echo "$ev" | jq -r '.originalSelector')\` -> \`$(echo "$ev" | jq -r '.healedSelector')\` ($(echo "$ev" | jq -r '.confidence'))"
-          done)
+          | Original | Healed | Confidence |
+          |----------|--------|------------|
+          ${SELECTOR_TABLE}
 
           ### Action Required
 
-          Review and approve the healed selector mappings. The selectors were validated
-          against the live DOM but should be confirmed by the team before merging.
+          Review the healed selector mappings above. Each was validated against the live DOM
+          during the test run, but should be confirmed by the team before merging.
 
           ---
-          *Generated by Self-Healing E2E Pipeline — Run #${{ github.run_number }}*
-          PREOF
-          )
+          *Generated by Self-Healing E2E Pipeline — Run #${RUN_NUMBER}*"
 
           gh pr create \
-            --title "fix: self-healed selectors from pipeline run #${{ github.run_number }}" \
+            --title "fix: self-healed ${HEALED} selectors (run #${RUN_NUMBER})" \
             --body "$PR_BODY" \
-            --base main \
-            --head "$BRANCH_NAME" \
-            --label "self-healing,automated"
-
-      - name: Copy report for dashboard
-        if: always()
-        run: |
-          REPORT_FILE="healer-core/reports/healing-report.json"
-          DASHBOARD_DATA="dashboard/public/healing-report.json"
-          if [ -f "$REPORT_FILE" ]; then
-            mkdir -p dashboard/public
-            cp "$REPORT_FILE" "$DASHBOARD_DATA"
-            echo "Report copied to dashboard public dir"
-          fi
+            --base master \
+            --head "$BRANCH_NAME"
