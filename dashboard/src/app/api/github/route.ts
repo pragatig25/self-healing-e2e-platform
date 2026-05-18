@@ -24,7 +24,7 @@ export async function GET() {
   }
 
   try {
-    const raw = runGh('pr list --json number,title,state,url,labels,createdAt --label "self-healing" --limit 10');
+    const raw = runGh('pr list --json number,title,state,url,labels,createdAt --search "self-heal" --limit 10');
     const prs = JSON.parse(raw);
     return NextResponse.json({ authenticated: true, prs });
   } catch {
