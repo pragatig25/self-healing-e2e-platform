@@ -1,0 +1,56 @@
+[
+  {
+    "original": "#email-input",
+    "healed": "input[type='email'][name='email']",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed; matched by type=email and name=email attributes unique in form"
+  },
+  {
+    "original": "#password-input",
+    "healed": "input[type='password'][name='password']",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed; matched by type=password and name=password attributes unique in form"
+  },
+  {
+    "original": "#login-submit-btn",
+    "healed": "button.auth-submit-global-v2",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed in v2 refactor; matched by unique class auth-submit-global-v2 on submit button"
+  },
+  {
+    "original": "#email-input",
+    "healed": "input[type='email'][name='email']",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed; matched by type=email and name=email attributes unique in form"
+  },
+  {
+    "original": "#password-input",
+    "healed": "input[type='password'][name='password']",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed; matched by type=password and name=password attributes unique in form"
+  },
+  {
+    "original": "#email-input",
+    "healed": "input[type='email'][name='email']",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed; matched by type=email and name=email attributes unique in form"
+  },
+  {
+    "original": "#password-input",
+    "healed": "input[type='password'][name='password']",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed; matched by type=password and name=password attributes unique in form"
+  },
+  {
+    "original": "#login-submit-btn",
+    "healed": "button.auth-submit-global-v2",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed in v2 refactor; matched by unique class auth-submit-global-v2 on submit button"
+  },
+  {
+    "original": "#login-submit-btn",
+    "healed": "button.auth-submit-global-v2",
+    "confidence": 0.95,
+    "reasoning": "[MOCK] ID removed in v2 refactor; matched by unique class auth-submit-global-v2 on submit button"
+  }
+]
